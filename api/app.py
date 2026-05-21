@@ -91,11 +91,14 @@ def predict():
     # Prédiction
     with torch.no_grad():
         outputs = torch.softmax(model(tensor), dim=1)[0]
+    # Elle passe tous les nombres à l'exponentielle (e^x), ce qui rend toutes les valeurs strictement positives et accentue fortement l'écart entre le plus grand nombre et les autres
+    # Elle divise chaque valeur par la somme totale de toutes les valeurs.
+    # Résultat : Tes 9 nombres sont maintenant compris entre 0 et 1, et leur somme totale fait très exactement 1. (ex: [0.02, 0.01, 0.85, ...]).
 
     # Création du dictionnaire des scores triés par classe
     scores = {CLASSES[i]: round(float(outputs[i]) * 100, 2) for i in range(len(CLASSES))}
     top = max(scores, key=scores.get)
-    top_index = CLASSES.index(top) # On récupère l'index pour Grad-CAM
+    top_index = CLASSES.index(top) # On récupère l'index pour Grad-CAM => Ne calcule pas la carte de chaleur globale. Je veux que tu cibles spécifiquement le neurone de sortie numéro 3 par exp, Remonte les gradients à l'envers depuis ce neurone précis pour me montrer quels pixels de l'image l'ont fait réagir.
 
     # Récupération de la fiche pédagogique depuis knowledge_base.py
     fiche_pedagogique = GEOLOGY_KNOWLEDGE.get(top, {
