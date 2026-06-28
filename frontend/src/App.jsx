@@ -218,14 +218,6 @@ export default function App() {
       clearInterval(stepInterval);
       setIsAnalyzing(false);
 
-      // On met à jour l'interface avec les vraies données
-      // setResult({
-      //   prediction: data.prediction,
-      //   confidence: data.confidence,
-      //   formation: "Analyse CNN", // On met des valeurs génériques car l'API ne les renvoie pas encore
-      //   hardness: "Variable",
-      //   details: formattedDetails,
-      // });
       // 🌟 MODIFICATION : On stocke la pédagogie et le Grad-CAM
       setResult({
         prediction: data.prediction,
@@ -644,21 +636,11 @@ export default function App() {
                     style={{
                       position: "relative",
                       overflow: "hidden",
-                      height: "220px",
                       border: `1px solid ${cardBorder}`,
                       marginBottom: "20px",
+                      background: "rgba(0,0,0,0.3)", // fond sombre si image non carrée
                     }}
                   >
-                    {/* <img
-                      src={selectedImage}
-                      alt="Échantillon"
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "cover",
-                        display: "block",
-                      }}
-                    /> */}
                     <img
                       // 🌟 Bascule automatique entre l'image normale et la heatmap
                       src={
@@ -669,10 +651,10 @@ export default function App() {
                       alt="Échantillon"
                       style={{
                         width: "100%",
-                        height: "100%",
-                        objectFit: "cover",
+                        height: "auto", // ← hauteur automatique = résolution complète
+                        objectFit: "contain", // ← affiche tout sans couper
                         display: "block",
-                        transition: "all 0.4s ease", // Animation douce lors du changement
+                        transition: "all 0.4s ease",
                       }}
                     />
 
@@ -882,7 +864,6 @@ export default function App() {
                   )}
 
                   {/* RESULTS */}
-
                   {result && (
                     <div style={{ animation: "fadeUp 0.5s ease" }}>
                       {/* Main prediction */}
@@ -927,77 +908,224 @@ export default function App() {
                             {result.confidence}%
                           </span>
                         </div>
-                        {/* <div style={{ display: "flex", gap: "16px" }}>
-                          <div>
-                            <div
-                              style={{
-                                ...labelStyle,
-                                fontSize: "9px",
-                                marginBottom: "2px",
-                              }}
-                            >
-                              FORMATION
-                            </div>
-                            <div
-                              style={{
-                                fontSize: "12px",
-                                color: "rgba(210,195,170,0.7)",
-                                fontFamily: "'Courier New', monospace",
-                              }}
-                            >
-                              {result.formation}
-                            </div>
-                          </div>
-                          <div>
-                            <div
-                              style={{
-                                ...labelStyle,
-                                fontSize: "9px",
-                                marginBottom: "2px",
-                              }}
-                            >
-                              DURETÉ
-                            </div>
-                            <div
-                              style={{
-                                fontSize: "12px",
-                                color: "rgba(210,195,170,0.7)",
-                                fontFamily: "'Courier New', monospace",
-                              }}
-                            >
-                              {result.hardness}
-                            </div>
-                          </div>
-                        </div> */}
 
                         {/* 🌟 LA FICHE PÉDAGOGIQUE COMPLÈTE */}
                         {result.pedagogy && (
-                          <div style={{ marginTop: "16px", paddingTop: "16px", borderTop: "1px solid rgba(200,170,100,0.1)" }}>
-                            
+                          <div
+                            style={{
+                              marginTop: "16px",
+                              paddingTop: "16px",
+                              borderTop: "1px solid rgba(200,170,100,0.1)",
+                            }}
+                          >
                             {/* Famille */}
-                            <div style={{ marginBottom: "12px" }}>
-                              <div style={{ ...labelStyle, fontSize: "9px", marginBottom: "4px" }}>FAMILLE GÉOLOGIQUE</div>
-                              <div style={{ fontSize: "13px", color: "rgba(210,195,170,0.9)", fontFamily: "'Courier New', monospace" }}>
-                                {result.pedagogy.famille}
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "8px",
+                                marginBottom: "16px",
+                                padding: "8px 12px",
+                                background: "rgba(200,170,100,0.08)",
+                                border: "1px solid rgba(200,170,100,0.15)",
+                              }}
+                            >
+                              <span style={{ fontSize: "14px" }}>◈</span>
+                              <div>
+                                <div
+                                  style={{
+                                    ...labelStyle,
+                                    fontSize: "9px",
+                                    marginBottom: "2px",
+                                  }}
+                                >
+                                  FAMILLE GÉOLOGIQUE
+                                </div>
+                                <div
+                                  style={{
+                                    fontSize: "12px",
+                                    color: goldAccent,
+                                    fontFamily: "'Courier New', monospace",
+                                    letterSpacing: "0.05em",
+                                  }}
+                                >
+                                  {result.pedagogy.famille}
+                                </div>
                               </div>
                             </div>
-                            
-                            {/* Description (en italique pour faire "Note de carnet") */}
-                            <div style={{ marginBottom: "12px" }}>
-                              <div style={{ ...labelStyle, fontSize: "9px", marginBottom: "4px" }}>DESCRIPTION</div>
-                              <div style={{ fontSize: "12px", color: "rgba(210,195,170,0.6)", lineHeight: "1.6", fontFamily: "'Georgia', serif", fontStyle: "italic" }}>
+
+                            {/* Description */}
+                            <div style={{ marginBottom: "14px" }}>
+                              <div
+                                style={{
+                                  ...labelStyle,
+                                  fontSize: "9px",
+                                  marginBottom: "6px",
+                                }}
+                              >
+                                DESCRIPTION
+                              </div>
+                              <div
+                                style={{
+                                  fontSize: "12px",
+                                  color: "rgba(210,195,170,0.7)",
+                                  lineHeight: "1.7",
+                                  fontFamily: "'Georgia', serif",
+                                  fontStyle: "italic",
+                                  paddingLeft: "8px",
+                                  borderLeft: "2px solid rgba(200,170,100,0.2)",
+                                }}
+                              >
                                 {result.pedagogy.description}
                               </div>
                             </div>
-                            
-                            {/* Critères IA (Mis en valeur avec la couleur or) */}
-                            <div>
-                              <div style={{ ...labelStyle, fontSize: "9px", marginBottom: "4px", color: goldAccent }}>CRITÈRES D'IDENTIFICATION</div>
-                              <div style={{ fontSize: "12px", color: "rgba(200,170,100,0.8)", lineHeight: "1.5", fontFamily: "'Courier New', monospace" }}>
+
+                            {/* Critères visuels */}
+                            <div style={{ marginBottom: "14px" }}>
+                              <div
+                                style={{
+                                  ...labelStyle,
+                                  fontSize: "9px",
+                                  marginBottom: "6px",
+                                  color: goldAccent,
+                                }}
+                              >
+                                CRITÈRES D'IDENTIFICATION
+                              </div>
+                              <div
+                                style={{
+                                  fontSize: "12px",
+                                  color: "rgba(200,170,100,0.75)",
+                                  lineHeight: "1.6",
+                                  fontFamily: "'Courier New', monospace",
+                                  paddingLeft: "8px",
+                                  borderLeft:
+                                    "2px solid rgba(200,170,100,0.35)",
+                                }}
+                              >
                                 {result.pedagogy.criteres_visuels}
                               </div>
                             </div>
-                            
+
+                            {/* Grille infos rapides */}
+                            <div
+                              style={{
+                                display: "grid",
+                                gridTemplateColumns: "1fr 1fr",
+                                gap: "8px",
+                                marginBottom: "14px",
+                              }}
+                            >
+                              {/* Dureté */}
+                              <div
+                                style={{
+                                  padding: "8px 10px",
+                                  background: "rgba(255,250,240,0.03)",
+                                  border: "1px solid rgba(200,170,100,0.1)",
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    ...labelStyle,
+                                    fontSize: "8px",
+                                    marginBottom: "3px",
+                                  }}
+                                >
+                                  DURETÉ (MOHS)
+                                </div>
+                                <div
+                                  style={{
+                                    fontSize: "13px",
+                                    color: "#f0e8d8",
+                                    fontFamily: "'Courier New', monospace",
+                                  }}
+                                >
+                                  {result.pedagogy.durete_mohs}
+                                </div>
+                              </div>
+
+                              {/* Formation */}
+                              <div
+                                style={{
+                                  padding: "8px 10px",
+                                  background: "rgba(255,250,240,0.03)",
+                                  border: "1px solid rgba(200,170,100,0.1)",
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    ...labelStyle,
+                                    fontSize: "8px",
+                                    marginBottom: "3px",
+                                  }}
+                                >
+                                  FORMATION
+                                </div>
+                                <div
+                                  style={{
+                                    fontSize: "11px",
+                                    color: "rgba(210,195,170,0.6)",
+                                    fontFamily: "'Georgia', serif",
+                                    lineHeight: "1.4",
+                                  }}
+                                >
+                                  {result.pedagogy.formation}
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Utilisation */}
+                            <div style={{ marginBottom: "14px" }}>
+                              <div
+                                style={{
+                                  ...labelStyle,
+                                  fontSize: "9px",
+                                  marginBottom: "6px",
+                                }}
+                              >
+                                UTILISATIONS
+                              </div>
+                              <div
+                                style={{
+                                  fontSize: "11px",
+                                  color: "rgba(210,195,170,0.6)",
+                                  fontFamily: "'Georgia', serif",
+                                  lineHeight: "1.5",
+                                }}
+                              >
+                                {result.pedagogy.utilisation}
+                              </div>
+                            </div>
+
+                            {/* Anecdote */}
+                            <div
+                              style={{
+                                padding: "10px 14px",
+                                background: "rgba(200,170,100,0.04)",
+                                borderLeft: "2px solid rgba(200,170,100,0.3)",
+                              }}
+                            >
+                              <div
+                                style={{
+                                  ...labelStyle,
+                                  fontSize: "8px",
+                                  marginBottom: "4px",
+                                }}
+                              >
+                                LE SAVIEZ-VOUS ?
+                              </div>
+                              <div
+                                style={{
+                                  fontSize: "11px",
+                                  color: "rgba(210,195,170,0.55)",
+                                  fontStyle: "italic",
+                                  fontFamily: "'Georgia', serif",
+                                  lineHeight: "1.6",
+                                }}
+                              >
+                                {result.pedagogy.anecdote}
+                              </div>
+                            </div>
                           </div>
                         )}
                       </div>

@@ -30,7 +30,8 @@ def generate_gradcam_base64(model, input_tensor, visual_image, target_class_inde
     grayscale_cam = cam(input_tensor=input_tensor, targets=targets)[0, :]
 
     '''
-    L'objet cam (qui contient ton ConvNeXt) fait passer ton image à l'intérieur du réseau, puis calcule mathématiquement les gradients en marche arrière depuis ta cible (ex: le Basalte).
+    L'objet cam (qui contient le ConvNeXt) fait passer ton image à l'intérieur du réseau, 
+    puis calcule mathématiquement les gradients en marche arrière depuis ta cible (ex: le Basalte).
     Le résultat, grayscale_cam, n'est pas encore une image colorée. 
     C'est une simple matrice (un tableau de nombres) de la taille de ton image.
     '''
